@@ -111,16 +111,51 @@ async function requireAuth(req, res, next) {
 const app = express();
 const server = http.createServer(app);
 
-const allowedOrigin =
-  process.env.CLIENT_URL || "http://localhost:5173";
+// =====================================
+// PRODUCTION CORS CONFIGURATION
+// =====================================
 
-app.use(
-  cors({
-    origin: allowedOrigin,
-    methods: ["GET", "POST", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  })
-);
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://mentor-connect-iwzj.vercel.app",
+  ...(process.env.CLIENT_URL || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+];
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    const isVercelDeployment =
+      /^https:\/\/mentor-connect-[a-z0-9-]+\.vercel\.app$/.test(
+        origin || ""
+      );
+
+    if (
+      !origin ||
+      allowedOrigins.includes(origin) ||
+      isVercelDeployment
+    ) {
+      return callback(null, true);
+    }
+
+    return callback(new Error("Origin not allowed by CORS."));
+  },
+  methods: [
+    "GET",
+    "POST",
+    "PUT",
+    "PATCH",
+    "DELETE",
+    "OPTIONS",
+  ],
+  allowedHeaders: [
+    "Content-Type",
+    "Authorization",
+  ],
+};
+
+app.use(cors(corsOptions));
 
 app.use(express.json());
 
@@ -129,10 +164,7 @@ app.use(express.json());
 // =====================================
 
 const io = new Server(server, {
-  cors: {
-    origin: allowedOrigin,
-    methods: ["GET", "POST"],
-  },
+  cors: corsOptions,
 });
 
 // Authenticate Socket.IO connections
@@ -394,6 +426,7 @@ app.post(
     }
   }
 );
+
 // =====================================
 // END SESSION API
 // =====================================
@@ -470,7 +503,6 @@ app.post(
   requireAuth,
   endSessionHandler
 );
-
 // =====================================
 // SOCKET.IO EVENTS
 // =====================================
@@ -531,7 +563,6 @@ io.on("connection", (socket) => {
       roomCodes.set(roomId, initialCode);
       roomLanguages.set(roomId, initialLanguage);
 
-      // Prevent duplicate joins
       if (socket.rooms.has(roomId)) {
         return;
       }
@@ -578,6 +609,7 @@ io.on("connection", (socket) => {
       console.log(
         `${socket.user.name} joined ${roomId}`
       );
+
     } catch (error) {
       console.error("Join room error:", error);
 
@@ -590,10 +622,13 @@ io.on("connection", (socket) => {
 
   // =====================================
   // CODE SYNCHRONIZATION
-  // Supports both event names
   // =====================================
 
-  const handleCodeUpdate = ({ roomId: rawRoomId, code } = {}) => {
+  const handleCodeUpdate = ({
+    roomId: rawRoomId,
+    code
+  } = {}) => {
+
     const roomId = rawRoomId?.trim().toUpperCase();
 
     if (
@@ -622,6 +657,7 @@ io.on("connection", (socket) => {
     roomId: rawRoomId,
     language,
   } = {}) => {
+
     try {
       const roomId = rawRoomId?.trim().toUpperCase();
 
@@ -649,6 +685,7 @@ io.on("connection", (socket) => {
         .eq("room_id", roomId);
 
       if (error) throw error;
+
     } catch (error) {
       console.error("Language save error:", error);
     }
@@ -664,6 +701,7 @@ io.on("connection", (socket) => {
   socket.on(
     "webrtc-offer",
     ({ roomId, offer } = {}) => {
+
       if (
         roomId &&
         socket.rooms.has(roomId)
@@ -683,6 +721,7 @@ io.on("connection", (socket) => {
   socket.on(
     "webrtc-answer",
     ({ roomId, answer } = {}) => {
+
       if (
         roomId &&
         socket.rooms.has(roomId)
@@ -702,6 +741,7 @@ io.on("connection", (socket) => {
   socket.on(
     "webrtc-ice-candidate",
     ({ roomId, candidate } = {}) => {
+
       if (
         roomId &&
         socket.rooms.has(roomId)
@@ -720,12 +760,16 @@ io.on("connection", (socket) => {
 
   socket.on(
     "send-message",
-    async ({ roomId: rawRoomId, message, ...rest } = {}) => {
+    async ({
+      roomId: rawRoomId,
+      message,
+      ...rest
+    } = {}) => {
+
       try {
         const roomId =
           rawRoomId?.trim().toUpperCase();
 
-        // Support both message formats
         const messageText =
           typeof message === "string"
             ? message
@@ -768,6 +812,7 @@ io.on("connection", (socket) => {
           "receive-message",
           savedMessage
         );
+
       } catch (error) {
         console.error("Message save error:", error);
       }
@@ -807,6 +852,7 @@ io.on("connection", (socket) => {
       await socket.leave(roomId);
 
       console.log(`${socket.user.name} left ${roomId}`);
+
     } catch (error) {
       console.error("Leave room error:", error);
     }
@@ -862,6 +908,7 @@ io.on("connection", (socket) => {
       clearSessionCache(roomId);
 
       console.log(`Session ${roomId} ended.`);
+
     } catch (error) {
       console.error("End session error:", error);
     }
@@ -890,6 +937,7 @@ io.on("connection", (socket) => {
           "user-left",
           socket.id
         );
+
       } catch (error) {
         console.error(
           "Disconnect notification error:",
@@ -910,6 +958,7 @@ io.on("connection", (socket) => {
       socket.user.id
     );
   });
+
 });
 
 // =====================================
