@@ -24,6 +24,9 @@ import {
 
 import "./App.css";
 
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 function App() {
   const [role, setRole] = useState("student");
   const [sessionCode, setSessionCode] = useState("");
@@ -194,7 +197,7 @@ useEffect(() => {
 
         if (cancelled) return;
 
-        newSocket = io("https://mentorconnect-bzps.onrender.com", {
+        newSocket = io(API_BASE_URL, {
           auth: {
             token,
           },
@@ -217,7 +220,7 @@ useEffect(() => {
 
   try {
     const response = await authenticatedFetch(
-      "https://mentorconnect-bzps.onrender.com",
+      `${API_BASE_URL}/api/sessions/join`,
       {
         method: "POST",
         body: JSON.stringify({ roomId: savedRoom }),
@@ -468,7 +471,7 @@ useEffect(() => {
       }
 
       const response = await authenticatedFetch(
-        "https://mentorconnect-bzps.onrender.com",
+        `${API_BASE_URL}/api/sessions`,
         {
           method: "POST",
           body: JSON.stringify({
@@ -516,7 +519,7 @@ useEffect(() => {
 
     try {
       const response = await authenticatedFetch(
-        "https://mentorconnect-bzps.onrender.com",
+        `${API_BASE_URL}/api/sessions/join`,
         {
           method: "POST",
           body: JSON.stringify({
@@ -802,7 +805,7 @@ useEffect(() => {
     if (role === "mentor") {
       try {
         const response = await authenticatedFetch(
-          `https://mentorconnect-bzps.onrender.com/${encodeURIComponent(roomId)}/end`,
+          `${API_BASE_URL}/api/sessions/${encodeURIComponent(roomId)}/end`,
           { method: "POST" }
         );
 
