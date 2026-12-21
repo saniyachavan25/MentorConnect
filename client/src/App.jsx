@@ -194,7 +194,7 @@ useEffect(() => {
 
         if (cancelled) return;
 
-        newSocket = io("http://localhost:5000", {
+        newSocket = io("https://mentorconnect-bzps.onrender.com", {
           auth: {
             token,
           },
@@ -217,7 +217,7 @@ useEffect(() => {
 
   try {
     const response = await authenticatedFetch(
-      "http://localhost:5000/api/sessions/join",
+      "https://mentorconnect-bzps.onrender.com",
       {
         method: "POST",
         body: JSON.stringify({ roomId: savedRoom }),
@@ -468,7 +468,7 @@ useEffect(() => {
       }
 
       const response = await authenticatedFetch(
-        "http://localhost:5000/api/sessions",
+        "https://mentorconnect-bzps.onrender.com",
         {
           method: "POST",
           body: JSON.stringify({
@@ -516,7 +516,7 @@ useEffect(() => {
 
     try {
       const response = await authenticatedFetch(
-        "http://localhost:5000/api/sessions/join",
+        "https://mentorconnect-bzps.onrender.com",
         {
           method: "POST",
           body: JSON.stringify({
@@ -802,7 +802,7 @@ useEffect(() => {
     if (role === "mentor") {
       try {
         const response = await authenticatedFetch(
-          `http://localhost:5000/api/sessions/${encodeURIComponent(roomId)}/end`,
+          `https://mentorconnect-bzps.onrender.com/${encodeURIComponent(roomId)}/end`,
           { method: "POST" }
         );
 
