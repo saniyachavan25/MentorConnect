@@ -172,11 +172,19 @@ io.use(async (socket, next) => {
   try {
     const token = socket.handshake.auth?.token;
 
+    if (!token) {
+      throw new Error("Access token is missing.");
+    }
+
     socket.user = await verifyAccessToken(token);
+
+    console.log("Socket authentication successful:", socket.user.id);
 
     next();
   } catch (error) {
-    next(new Error("Unauthorized: please log in again."));
+    console.error("SOCKET AUTH FAILURE:", error.message);
+
+    next(new Error(error.message || "Authentication failed."));
   }
 });
 
